@@ -13,6 +13,73 @@ def main():
     ...
 
 
+def generate_password(length: int, digits: bool = True, special: bool = True, upper: bool = True) -> str:
+    """
+        Generate a new password
+        :param: length: specify password length
+        :param: digits: Add number to password
+        :param: special: Add special characters to password
+        :param: upper: Add uppercase letters to password
+        :type: length: int
+        :type: digits: bool
+        :type: special: bool
+        :type: upper: bool
+        :rtype: str
+        :return: New generated password
+    """
+
+    characters: str = LOWER
+    has_digits: bool = False
+    has_special: bool = False
+    has_upper: bool = False
+    is_valid: bool = False
+    passwd: str = ""
+
+    # Add uppercase
+    if upper:
+        characters += UPPER
+
+    # Add digits
+    if digits:
+        characters += DIGITS
+    
+    # Add special characters
+    if special:
+        characters += SPECIAL
+
+    # Generate password
+    while not is_valid or len(passwd) < length:
+        # Get random char and store to password
+        ch = random.choice(characters)
+        passwd += ch
+
+        # Check found digits
+        if ch in DIGITS:
+            has_digits = True
+        elif ch in SPECIAL:  # Check found special
+            has_special = True
+        elif ch in UPPER:
+            has_upper = True
+            
+        # Check if valid password
+        is_valid = True
+
+        if digits:
+            is_valid = has_digits
+        
+        if special:
+            is_valid = is_valid and has_special
+        
+        if upper:
+            is_valid = is_valid and has_upper
+        
+        # Invalid and exceed the valid length
+        if len(passwd) >= length and not is_valid:
+            passwd = ""
+    
+    return passwd
+
+
 def check_password(password: str) -> str:
     """
         Check password strength
@@ -29,7 +96,7 @@ def check_password(password: str) -> str:
                 return "\033[1;48;5;52mExtremely weak\033[0m"
     
     # size of charset
-    n = 0
+    n: int = 0
 
     if has_char(password, UPPER):  # Add uppercase letters
         n += len(UPPER)
@@ -41,8 +108,8 @@ def check_password(password: str) -> str:
         n += len(SPECIAL)
    
     # E = L * log2(N)
-    strength = int(len(password) * log2(n))
-    
+    strength: int = int(len(password) * log2(n))
+
     if strength < 10:
         return "\033[1;48;5;52mExtremely weak\033[0m"
     elif strength < 25:
