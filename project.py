@@ -1,6 +1,9 @@
+import argparse
+import getpass
 from math import log2
 import random
 import string
+from sys import exit
 
 
 UPPER = string.ascii_uppercase
@@ -10,8 +13,42 @@ SPECIAL = string.punctuation
 
 
 def main():
-    ...
+    # Initialize command-line parser
+    parser = argparse.ArgumentParser(prog="project", description="Password generator and checker")
 
+    # Add generator command-line arguments
+    gen = parser.add_argument_group("Generate")
+    gen.add_argument("-g", "--generate", action="store_true", help="Generate new password")
+    gen.add_argument("-l", "--length", help="Password length")
+    gen.add_argument("-d", "--digits", action="store_true", help="Add digits to password")
+    gen.add_argument("-s", "--special", action="store_true",
+                     help="Add special characters to password")
+    gen.add_argument("-u", "--upper", action="store_true", help="Add uppercase letters to password")
+
+    # Add checker command-line arguments
+    chk = parser.add_argument_group("Check")
+    chk.add_argument("-c", "--check", action="store_true", help="Check password")
+
+    args = parser.parse_args()
+
+    # Generate password
+    if args.generate:
+        try:
+            ln: int = int(args.length)
+        except ValueError:
+            exit("Length must be integer")
+
+        dg: bool = args.digits
+        sp: bool = args.special
+        upp: bool = args.upper
+        
+        print(generate_password(ln, dg, sp, upp))
+
+    elif args.check:
+        password: str = getpass.getpass("Password: ")
+        
+        print(check_password(password))
+    
 
 def generate_password(length: int, digits: bool = True, special: bool = True, upper: bool = True) -> str:
     """
@@ -110,15 +147,15 @@ def check_password(password: str) -> str:
     # E = L * log2(N)
     strength: int = int(len(password) * log2(n))
 
-    if strength < 10:
+    if strength <= 10:
         return "\033[1;48;5;52mExtremely weak\033[0m"
-    elif strength < 25:
+    elif strength <= 25:
         return "\033[1;48;5;160mWeak\033[0m"
-    elif strength < 35:
+    elif strength <= 35:
         return "\033[1;48;5;214mReasonable\033[0m"
-    elif strength < 40:
+    elif strength <= 40:
         return "\033[1;48;5;34mStrong\033[0m"
-    elif strength > 60:
+    elif strength >= 60:
         return "\033[1;48;5;22mVery strong\033[0m"
 
 
